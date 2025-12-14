@@ -1,0 +1,277 @@
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="stylesheet" href="style.css">
+    <title>TRF</title>
+    <script src="https://cdn.anychart.com/releases/8.11.0/js/anychart-base.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.15.3/xlsx.full.min.js"></script>
+    <!--style type="text/css">  
+
+    #container { 
+      width: 80%; height: 70%; margin: 0; padding: 0; 
+    } 
+  </style-->
+  </head>
+<body>
+  
+    <div class="container">
+        <h4>Subida de Excel con Javascript y conversion a JSON</h4>
+        <div class="panel panel-primary">
+            <div class="panel-heading">Converso de EXCEL a JSON</div>
+            <div class="panel-body">
+                <!-- Input type file to upload excel file -->
+                <input type="file" id="fileUpload" accept=".xls,.xlsx" /><br />
+                <button type="button" id="uploadExcel">Convert</button>
+
+                <!-- Render parsed JSON data here -->
+                <div style="margin-top:10px;">
+                    <pre id="jsonData"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+  
+    <h2>TRF</h2>
+    <div class="caja1">
+              
+      <div class="caja_2">
+        <div id="meta" class="arriba_der">META 95%</div>
+        <div id="trf1" class="arriba"></div>        
+        <div id="trf"></div>
+        <div><span>TRF</span></div>
+      </div>
+      <div class="caja_2">
+        <div id="trf_iba1" class="arriba"></div>
+        <div id="trf_iba"></div>
+        <div><span>IBAGUE</span></div>
+      </div>
+      <div class="caja_2">
+        <div id="trf_pob1" class="arriba"></div>
+        <div id="trf_pob"></div>
+        <div><span>POBLACIONES</span></div>
+      </div>
+      <div class="caja_2">
+        <div id="trf_put1" class="arriba"></div>
+        <div id="trf_put"></div>
+        <div><span>PUTUMAYO</span></div>
+      </div>
+    </div>
+    <center><div id="container"></div></center>
+    
+    
+    <center><table border="1">
+        <thead>
+          <tr>
+           <th>OT</th>
+           <th>Nodo</th>
+           <th>Ciudad</th>
+           <th>Tipo</th>
+           <th>Cumple</th>
+          </tr>
+        <thead>
+        <tbody id="tabla_0"></tbody>
+        <tbody id="tabla_1"></tbody>
+        
+        </table></center>
+    <script>
+        const graf =[[0,100,100,100,100]];
+        var selectedFile;
+        document
+          .getElementById("fileUpload")
+          .addEventListener("change", function(event) {
+            selectedFile = event.target.files[0];
+          });
+        document
+          .getElementById("uploadExcel")
+          .addEventListener("click", function() {
+            if (selectedFile) {
+              var fileReader = new FileReader();
+              fileReader.onload = function(event) {
+                var data = event.target.result;
+    
+                var workbook = XLSX.read(data, {
+                  type: "binary"
+                });
+                workbook.SheetNames.forEach(sheet => {
+                  let rowObject = XLSX.utils.sheet_to_row_object_array(
+                    workbook.Sheets[sheet]
+                  );
+                  let jsonObject = JSON.stringify(rowObject);
+                  document.getElementById("jsonData").innerHTML = jsonObject;
+                  console.log(jsonObject);
+
+let contador = rowObject.length;
+let cantidad = [];
+let cant = 0;
+let uno=0;
+let iba=0;
+let iba_uno=0;
+let pob=0;
+let pob_uno=0;
+let put=0;
+let put_uno=0;
+let dia = 0;
+let fecha_a = 0
+for (let i = 0; i < rowObject.length; i++) {
+  let fecha = rowObject[i].fech_fin_incid; /*taer la fecha */
+  fecha = new Date(fecha);/*canbia el dato en formato fecha */
+  fecha = fecha.getDate();/*extrae el dia en numero */
+  if (fecha_a != fecha); 
+    //alert (fecha_a);
+    //fecha_a = fecha;    
+    if (rowObject[i].cumple_campo === 1)uno++ ; {
+        
+        if(rowObject[i].ciudad === "IBAGUE") iba++;{
+          if (rowObject[i].cumple_campo === 1 & rowObject[i].ciudad === "IBAGUE")  iba_uno++;{
+
+            if(rowObject[i].aliado === "TABASCO") put++;
+              if (rowObject[i].cumple_campo === 1 & rowObject[i].aliado === "TABASCO")  put_uno++;{
+                
+                if(rowObject[i].ciudad != "IBAGUE" & rowObject[i].aliado === "CONECTAR" ) pob++;
+                if (rowObject[i].cumple_campo === 1 & rowObject[i].aliado === "CONECTAR" & rowObject[i].ciudad != "IBAGUE")  pob_uno++;{
+                    let ot_t = i+1;
+                    let gra1 = graf.length;
+                    let operacion = (uno/ot_t)*100;
+                    let trf = operacion.toFixed(1);
+                    let op_iba = (iba_uno/iba)*100;
+                    let trf_iba= op_iba.toFixed(1);
+                    let op_pob = (pob_uno/pob)*100;
+                    let trf_pob= op_pob.toFixed(1);
+                    
+                    let op_put = (put_uno/put)*100;
+                    let trf_put= op_put.toFixed(1);
+
+                      /*if (fecha_a != fecha) */graf.push([ot_t,trf_iba,trf_pob,trf]); 
+                        //alert (fecha_a);
+                        fecha_a = fecha;               
+                        //graf.push([ot_t,trf_iba,trf_pob,trf]);
+                        
+                      
+                    }
+                }    
+            }
+        }
+    }
+}
+
+
+let gra1 = graf.length;
+let operacion = (uno/contador)*100;
+let trf = operacion.toFixed(1);
+let op_iba = (iba_uno/iba)*100;
+let trf_iba= op_iba.toFixed(1);
+let op_pob = (pob_uno/pob)*100;
+let trf_pob= op_pob.toFixed(1);
+let op_put = (put_uno/put)*100;
+let trf_put= op_put.toFixed(1);
+
+//document.getElementById("ots").innerHTML = "OTs "+contador;//total de OTs
+document.getElementById("trf").innerHTML =trf+"%"; 
+document.getElementById("trf1").innerHTML =uno+"/"+contador; 
+document.getElementById("trf_iba").innerHTML = trf_iba+"%";
+document.getElementById("trf_iba1").innerHTML = iba_uno+"/"+iba;  
+document.getElementById("trf_pob").innerHTML = trf_pob+"%";
+document.getElementById("trf_pob1").innerHTML = pob_uno+"/"+pob;
+document.getElementById("trf_put").innerHTML = trf_put+"%"; 
+document.getElementById("trf_put1").innerHTML = put_uno+"/"+put;
+//Recorremos el arreglo de objetos
+let contenido = "";
+
+// 1. Filtra solo los elementos donde cumple_campo es igual a 0
+const itemsConCero = rowObject.filter(item => {
+    // Asegúrate de comparar el tipo correcto (si es número o cadena "0")
+    return item.cumple_campo === 0; 
+    // Si 'cumple_campo' es una cadena de texto, usa: return item.cumple_campo === "0";
+});
+
+// 2. Mapea *solamente* los elementos filtrados
+itemsConCero.map(item => { 
+    contenido += `<tr> 
+        <td>${item.fech_fin_incid}</td> 
+        <td>${item.ot}</td> 
+        <td>${item.elemento}</td> 
+        <td>${item.ciudad}</td> 
+        <td>${item.tipo_ot}</td> 
+        <td>${item.cumple_campo}</td> 
+    </tr>`;
+});
+//console.log(graf);
+//Dibujamos la informacion
+document.getElementById("tabla_0").innerHTML = contenido 
+////////////////////////////////////
+
+let contenido_1 = "";
+
+// 1. Filtra solo los elementos donde cumple_campo es igual a 0
+const itemsConUno = rowObject.filter(item => {
+    // Asegúrate de comparar el tipo correcto (si es número o cadena "0")
+    return item.cumple_campo === 1; 
+    // Si 'cumple_campo' es una cadena de texto, usa: return item.cumple_campo === "0";
+});
+
+// 2. Mapea *solamente* los elementos filtrados
+itemsConUno.map(item => { 
+    contenido_1 += `<tr> 
+        <td>${item.fech_fin_incid}</td> 
+        <td>${item.ot}</td> 
+        <td>${item.elemento}</td> 
+        <td>${item.ciudad}</td> 
+        <td>${item.tipo_ot}</td> 
+        <td>${item.cumple_campo}</td> 
+    </tr>`;
+});
+//console.log(graf);
+//Dibujamos la informacion
+document.getElementById("tabla_1").innerHTML = contenido_1
+
+///////////////////////////
+
+                });
+                 console.log(graf);          
+            
+
+         var grafSet = anychart.data.set(graf);
+
+// map the data for all series
+var firstSeriesData = grafSet.mapAs({x: 0, value: 1});
+var secondSeriesData = grafSet.mapAs({x: 0, value: 2});
+var thirdSeriesData = grafSet.mapAs({x: 0, value: 3});
+
+// create a line chart
+var chart = anychart.line();
+
+// create the series and name them
+var firstSeries = chart.line(firstSeriesData);
+firstSeries.name("Ibague ");
+var secondSeries = chart.line(secondSeriesData);
+secondSeries.name("Poblaciones");
+var thirdSeries = chart.line(thirdSeriesData);
+thirdSeries.name("Tolima");
+
+thirdSeries.labels().enabled(true).anchor('left-bottom').padding(5);
+      // enable series markers
+      thirdSeries.markers(true);
+// add a legend
+chart.legend().enabled(true);
+chart.crosshair(true);
+
+// add a title
+chart.title("TRF");
+
+// specify where to display the chart
+chart.container("container");
+
+// draw the resulting chart
+chart.draw();
+};
+fileReader.readAsBinaryString(selectedFile);
+ }
+//});
+});
+      </script>
+  </body>
+</html>
